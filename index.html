@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
-    <title>Хентай Рулетка</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎡 Хентай Рулетка</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         * {
@@ -11,81 +13,83 @@
         }
         
         body {
-            background: linear-gradient(135deg, #1a1a2e, #16213e);
-            color: white;
-            font-family: 'Arial', sans-serif;
-            text-align: center;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             padding: 20px;
+            color: white;
         }
         
         .container {
             max-width: 400px;
-            margin: 0 auto;
+            width: 100%;
+            text-align: center;
         }
         
-        .header {
-            margin-bottom: 30px;
-        }
-        
-        .header h1 {
+        h1 {
             font-size: 24px;
-            margin-bottom: 10px;
-            color: #e94560;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
         }
         
         .roulette-container {
-            position: relative;
-            width: 300px;
-            height: 300px;
-            margin: 0 auto 30px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.2);
         }
         
         .roulette-wheel {
-            width: 100%;
-            height: 100%;
-            border: 8px solid #e94560;
+            width: 300px;
+            height: 300px;
+            border: 8px solid #ff6b6b;
             border-radius: 50%;
+            margin: 0 auto 20px;
             position: relative;
             overflow: hidden;
-            background: #0f3460;
-            box-shadow: 0 0 30px rgba(233, 69, 96, 0.3);
+            background: conic-gradient(
+                #ff6b6b, #ffa726, #ffee58, #66bb6a, 
+                #42a5f5, #5c6bc0, #ab47bc, #ff6b6b
+            );
+            transition: transform 3s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
         
-        .roulette-item {
+        .roulette-pointer {
             position: absolute;
-            width: 80px;
-            height: 80px;
-            background: linear-gradient(45deg, #e94560, #ff6b9c);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 12px;
-            text-align: center;
-            transform-origin: 150px 150px;
-            border: 3px solid white;
-            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid #fff;
+            z-index: 10;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
         }
         
         .spin-button {
-            background: linear-gradient(45deg, #e94560, #ff6b9c);
-            color: white;
+            background: linear-gradient(45deg, #ff6b6b, #ffa726);
             border: none;
-            padding: 15px 40px;
             border-radius: 25px;
+            color: white;
+            padding: 15px 30px;
             font-size: 18px;
             font-weight: bold;
             cursor: pointer;
-            margin: 20px 0;
-            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+            margin: 10px 0;
             transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.4);
         }
         
         .spin-button:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(233, 69, 96, 0.6);
+            box-shadow: 0 6px 20px rgba(255,107,107,0.6);
         }
         
         .spin-button:disabled {
@@ -96,204 +100,174 @@
         }
         
         .result {
-            margin-top: 20px;
-            padding: 15px;
-            background: rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.2);
             border-radius: 15px;
-            border: 2px solid #e94560;
+            padding: 15px;
+            margin: 15px 0;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
         }
         
         .character-name {
             font-size: 20px;
             font-weight: bold;
-            color: #e94560;
+            margin-bottom: 10px;
+            color: #ffeb3b;
+        }
+        
+        .spins-counter {
+            font-size: 16px;
             margin: 10px 0;
+            opacity: 0.8;
         }
         
-        .stats {
-            display: flex;
-            justify-content: space-around;
-            margin: 20px 0;
-            background: rgba(255,255,255,0.1);
-            padding: 15px;
-            border-radius: 15px;
-        }
-        
-        .stat-item {
-            text-align: center;
-        }
-        
-        .stat-value {
-            font-size: 24px;
-            font-weight: bold;
-            color: #e94560;
-        }
-        
-        .spinning {
-            animation: spin 3s cubic-bezier(0.2, 0.8, 0.3, 1);
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
         
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(1080deg); }
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading {
+            display: none;
+            font-size: 18px;
+            margin: 10px 0;
+        }
+        
+        .loading.show {
+            display: block;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1>🎡 Хентай Рулетка</h1>
-            <p>Крути и выигрывай эксклюзивные стикеры!</p>
-        </div>
+        <h1>🎡 Хентай Рулетка</h1>
         
         <div class="roulette-container">
             <div class="roulette-wheel" id="rouletteWheel">
-                <!-- Рулетка будет создана через JavaScript -->
+                <div class="roulette-pointer"></div>
+            </div>
+            
+            <div class="spins-counter" id="spinsCounter">
+                Спинов доступно: <span id="spinsCount">1</span>
+            </div>
+            
+            <button class="spin-button" id="spinButton" onclick="spinRoulette()">
+                🎯 Крутить рулетку
+            </button>
+            
+            <div class="loading" id="loading">
+                ⏳ Отправка результата...
             </div>
         </div>
         
-        <div class="stats">
-            <div class="stat-item">
-                <div class="stat-value" id="availableSpins">1</div>
-                <div>🎯 Спинов</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-value" id="collectedCount">0</div>
-                <div>🏆 Стикеров</div>
-            </div>
-        </div>
-        
-        <button class="spin-button" onclick="spinRoulette()" id="spinBtn">
-            🎯 Крутить рулетку
-        </button>
-        
-        <div class="result" id="result" style="display: none;">
-            <h3>🎉 Поздравляем!</h3>
+        <div class="result" id="result">
             <div class="character-name" id="characterName"></div>
-            <p>Стикер отправлен в бота!</p>
+            <div>🎯 Осталось спинов: <span id="remainingSpins">0</span></div>
+            <div>🏆 Персонаж добавлен в коллекцию!</div>
         </div>
         
-        <div style="margin-top: 20px; font-size: 14px; color: #aaa;">
-            💫 Каждый день 1 бесплатный спин<br>
-            👥 За друга +1 дополнительный спин
+        <div style="margin-top: 20px; font-size: 14px; opacity: 0.7;">
+            💫 Крути рулетку и собирай коллекцию персонажей!
         </div>
     </div>
 
     <script>
         // Персонажи для рулетки
         const characters = [
-            {name: "Сакура", emoji: "🌸", color: "#ff6b9c"},
-            {name: "Хината", emoji: "🔥", color: "#ff9a3c"},
-            {name: "Зеро Ту", emoji: "🎭", color: "#6a11cb"},
-            {name: "Мизоре", emoji: "🌙", color: "#2575fc"},
-            {name: "Юри", emoji: "💜", color: "#8a2be2"},
-            {name: "Асуна", emoji: "⚔️", color: "#ff416c"},
-            {name: "Мей", emoji: "🐰", color: "#ff6b6b"},
-            {name: "Рем", emoji: "💙", color: "#4facfe"}
+            "Сакура", "Хината", "Зеро Ту", "Мизоре", "Юри"
         ];
-
-        // Создаем рулетку
-        function createRoulette() {
-            const wheel = document.getElementById('rouletteWheel');
-            const angle = 360 / characters.length;
-            
-            characters.forEach((character, index) => {
-                const item = document.createElement('div');
-                item.className = 'roulette-item';
-                item.textContent = character.emoji;
-                item.style.transform = `rotate(${index * angle}deg) translate(150px) rotate(-${index * angle}deg)`;
-                item.style.background = `linear-gradient(45deg, ${character.color}, ${lightenColor(character.color, 30)})`;
-                wheel.appendChild(item);
-            });
-        }
-
-        // Функция для осветления цвета
-        function lightenColor(color, percent) {
-            const num = parseInt(color.replace("#", ""), 16);
-            const amt = Math.round(2.55 * percent);
-            const R = (num >> 16) + amt;
-            const G = (num >> 8 & 0x00FF) + amt;
-            const B = (num & 0x0000FF) + amt;
-            return "#" + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 +
-                (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 +
-                (B < 255 ? B < 1 ? 0 : B : 255)).toString(16).slice(1);
-        }
-
-        // Вращение рулетки
-        function spinRoulette() {
-            const spinBtn = document.getElementById('spinBtn');
-            const wheel = document.getElementById('rouletteWheel');
-            const result = document.getElementById('result');
-            
-            // Блокируем кнопку
-            spinBtn.disabled = true;
-            spinBtn.textContent = '🌀 Крутится...';
-            
-            // Случайный выбор персонажа
-            const randomIndex = Math.floor(Math.random() * characters.length);
-            const winner = characters[randomIndex];
-            
-            // Добавляем анимацию вращения
-            wheel.classList.add('spinning');
-            
-            // Ждем окончания анимации
-            setTimeout(() => {
-                wheel.classList.remove('spinning');
-                
-                // Показываем результат
-                document.getElementById('characterName').textContent = `${winner.emoji} ${winner.name}`;
-                result.style.display = 'block';
-                
-                // Отправляем результат в бота
-                sendResultToBot(winner);
-                
-                // Обновляем статистику
-                updateStats();
-                
-                // Разблокируем кнопку
-                spinBtn.disabled = false;
-                spinBtn.textContent = '🎯 Крутить рулетку';
-                
-            }, 3000);
-        }
-
-        // Отправка результата в бота
-        function sendResultToBot(character) {
-            if (window.Telegram && Telegram.WebApp) {
-                Telegram.WebApp.sendData(JSON.stringify({
-                    action: 'roulette_win',
-                    character: character.name,
-                    character_emoji: character.emoji,
-                    timestamp: new Date().toISOString()
-                }));
-            } else {
-                console.log('Результат:', character);
-                // Для тестирования без Telegram
-                alert(`🎉 Вы выиграли: ${character.name} ${character.emoji}`);
-            }
-        }
-
-        // Обновление статистики
-        function updateStats() {
-            const availableSpins = document.getElementById('availableSpins');
-            const currentSpins = parseInt(availableSpins.textContent);
-            if (currentSpins > 0) {
-                availableSpins.textContent = currentSpins - 1;
-            }
-            
-            const collectedCount = document.getElementById('collectedCount');
-            collectedCount.textContent = parseInt(collectedCount.textContent) + 1;
-        }
-
-        // Инициализация при загрузке
-        document.addEventListener('DOMContentLoaded', function() {
-            createRoulette();
-            
-            // Получаем данные от бота если есть
+        
+        let spinsAvailable = 1;
+        let isSpinning = false;
+        
+        // Инициализация Telegram WebApp
+        function initTelegram() {
             if (window.Telegram && Telegram.WebApp) {
                 Telegram.WebApp.ready();
                 Telegram.WebApp.expand();
+                console.log("Telegram WebApp инициализирован");
+            } else {
+                console.log("Telegram WebApp не доступен");
             }
+        }
+        
+        // Функция крутки рулетки
+        function spinRoulette() {
+            if (isSpinning || spinsAvailable <= 0) return;
+            
+            isSpinning = true;
+            spinsAvailable--;
+            document.getElementById('spinButton').disabled = true;
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('result').classList.remove('show');
+            
+            // Обновляем счетчик спинов
+            document.getElementById('spinsCount').textContent = spinsAvailable;
+            
+            // Анимация кручения
+            const wheel = document.getElementById('rouletteWheel');
+            const spinDegrees = 1800 + Math.random() * 360; // 5-6 полных оборотов
+            
+            wheel.style.transform = `rotate(${spinDegrees}deg)`;
+            
+            // Ждем окончания анимации
+            setTimeout(() => {
+                // Выбираем случайного персонажа
+                const randomCharacter = characters[Math.floor(Math.random() * characters.length)];
+                
+                // Показываем результат
+                document.getElementById('characterName').textContent = randomCharacter;
+                document.getElementById('remainingSpins').textContent = spinsAvailable;
+                document.getElementById('result').classList.add('show');
+                document.getElementById('loading').classList.remove('show');
+                
+                // Отправляем данные в бота
+                sendToBot(randomCharacter);
+                
+                isSpinning = false;
+                document.getElementById('spinButton').disabled = spinsAvailable <= 0;
+                
+            }, 3000); // 3 секунды - время анимации
+        }
+        
+        // Функция отправки данных в бота
+        function sendToBot(character) {
+            if (window.Telegram && Telegram.WebApp) {
+                try {
+                    const data = {
+                        action: "roulette_win",
+                        character: character,
+                        timestamp: Date.now()
+                    };
+                    
+                    Telegram.WebApp.sendData(JSON.stringify(data));
+                    console.log("✅ Данные отправлены в бота:", data);
+                    
+                } catch (error) {
+                    console.error("❌ Ошибка отправки данных:", error);
+                }
+            } else {
+                console.log("❌ Telegram WebApp не доступен для отправки");
+            }
+        }
+        
+        // Тестовая функция (можно удалить)
+        function testSend() {
+            sendToBot("Тестовый_Персонаж");
+        }
+        
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            initTelegram();
+            console.log("Mini App загружен и готов к работе!");
         });
     </script>
 </body>

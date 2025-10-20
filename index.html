@@ -11,9 +11,9 @@
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
-            font-family: Arial, sans-serif;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             display: flex;
@@ -22,253 +22,553 @@
             padding: 20px;
             color: white;
         }
-        
+
         .container {
             max-width: 400px;
             width: 100%;
             text-align: center;
         }
-        
+
         h1 {
-            font-size: 24px;
+            font-size: 28px;
             margin-bottom: 20px;
             text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
         }
-        
+
         .roulette-container {
             background: rgba(255,255,255,0.1);
             border-radius: 20px;
-            padding: 20px;
+            padding: 25px;
             margin: 20px 0;
             backdrop-filter: blur(10px);
             border: 2px solid rgba(255,255,255,0.2);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
         }
-        
+
         .roulette-wheel {
-            width: 300px;
-            height: 300px;
-            border: 8px solid #ff6b6b;
+            width: 280px;
+            height: 280px;
+            border: 10px solid #ff6b6b;
             border-radius: 50%;
-            margin: 0 auto 20px;
+            margin: 0 auto 25px;
             position: relative;
             overflow: hidden;
             background: conic-gradient(
-                #ff6b6b, #ffa726, #ffee58, #66bb6a, 
-                #42a5f5, #5c6bc0, #ab47bc, #ff6b6b
+                from 0deg,
+                #ff6b6b 0deg 72deg,
+                #ffa726 72deg 144deg,
+                #ffee58 144deg 216deg,
+                #66bb6a 216deg 288deg,
+                #42a5f5 288deg 360deg
             );
             transition: transform 3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            box-shadow: 0 0 30px rgba(255,107,107,0.4);
         }
-        
+
+        .wheel-section {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: 100% 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
         .roulette-pointer {
             position: absolute;
-            top: -15px;
+            top: -20px;
             left: 50%;
             transform: translateX(-50%);
             width: 0;
             height: 0;
-            border-left: 15px solid transparent;
-            border-right: 15px solid transparent;
-            border-top: 30px solid #fff;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 40px solid #fff;
             z-index: 10;
-            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+            filter: drop-shadow(0 3px 6px rgba(0,0,0,0.3));
         }
-        
+
         .spin-button {
             background: linear-gradient(45deg, #ff6b6b, #ffa726);
             border: none;
             border-radius: 25px;
             color: white;
-            padding: 15px 30px;
-            font-size: 18px;
+            padding: 18px 35px;
+            font-size: 20px;
             font-weight: bold;
             cursor: pointer;
-            margin: 10px 0;
+            margin: 15px 0;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(255,107,107,0.4);
+            box-shadow: 0 6px 20px rgba(255,107,107,0.4);
+            width: 100%;
         }
-        
-        .spin-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(255,107,107,0.6);
+
+        .spin-button:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255,107,107,0.6);
         }
-        
+
+        .spin-button:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
         .spin-button:disabled {
             background: #666;
             cursor: not-allowed;
             transform: none;
             box-shadow: none;
+            opacity: 0.7;
         }
-        
+
+        .stats-panel {
+            background: rgba(255,255,255,0.15);
+            border-radius: 15px;
+            padding: 15px;
+            margin: 15px 0;
+            backdrop-filter: blur(5px);
+        }
+
+        .spins-counter {
+            font-size: 18px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
         .result {
             background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            display: none;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .result.show {
+            display: block;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .character-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #ffeb3b;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .new-character-badge {
+            background: linear-gradient(45deg, #ff4081, #f50057);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 10px 0;
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+
+        .loading {
+            display: none;
+            font-size: 18px;
+            margin: 20px 0;
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        .loading.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .loading-dots:after {
+            content: '';
+            animation: dots 1.5s steps(5, end) infinite;
+        }
+
+        .error-message {
+            background: rgba(244,67,54,0.2);
+            border: 1px solid rgba(244,67,54,0.5);
             border-radius: 15px;
             padding: 15px;
             margin: 15px 0;
             display: none;
         }
-        
-        .result.show {
+
+        .error-message.show {
             display: block;
-            animation: fadeIn 0.5s ease;
+            animation: shake 0.5s ease;
         }
-        
-        .character-name {
-            font-size: 20px;
-            font-weight: bold;
-            margin-bottom: 10px;
-            color: #ffeb3b;
-        }
-        
-        .spins-counter {
-            font-size: 16px;
-            margin: 10px 0;
-            opacity: 0.8;
-        }
-        
+
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
-        
+
+        @keyframes fadeInUp {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+
         @keyframes spin {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
         }
-        
-        .loading {
-            display: none;
-            font-size: 18px;
-            margin: 10px 0;
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
         }
-        
-        .loading.show {
-            display: block;
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .character-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 60px;
+            margin: 15px auto;
+            background: rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+
+        .collection-progress {
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            height: 20px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
         }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>🎡 Хентай Рулетка</h1>
-        
+
         <div class="roulette-container">
             <div class="roulette-wheel" id="rouletteWheel">
                 <div class="roulette-pointer"></div>
+                <!-- Секции рулетки -->
+                <div class="wheel-section" style="transform: rotate(0deg);">🎎</div>
+                <div class="wheel-section" style="transform: rotate(72deg);">🌸</div>
+                <div class="wheel-section" style="transform: rotate(144deg);">💮</div>
+                <div class="wheel-section" style="transform: rotate(216deg);">🏵️</div>
+                <div class="wheel-section" style="transform: rotate(288deg);">💐</div>
             </div>
-            
-            <div class="spins-counter" id="spinsCounter">
-                Спинов доступно: <span id="spinsCount">1</span>
+
+            <div class="stats-panel">
+                <div class="spins-counter" id="spinsCounter">
+                    🎯 Спинов доступно: <span id="spinsCount">0</span>
+                </div>
+                <div class="collection-progress">
+                    🏆 Коллекция: <span id="collectedCount">0</span>/<span id="totalCount">5</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                </div>
             </div>
-            
-            <button class="spin-button" id="spinButton" onclick="spinRoulette()">
+
+            <button class="spin-button" id="spinButton" onclick="requestSpin()">
                 🎯 Крутить рулетку
             </button>
-            
+
             <div class="loading" id="loading">
-                ⏳ Отправка результата...
+                ⏳ Крутим рулетку<span class="loading-dots"></span>
+            </div>
+
+            <div class="error-message" id="errorMessage">
+                ❌ Произошла ошибка. Попробуйте позже.
             </div>
         </div>
-        
+
         <div class="result" id="result">
+            <div class="character-image" id="characterImage">🎭</div>
             <div class="character-name" id="characterName"></div>
-            <div>🎯 Осталось спинов: <span id="remainingSpins">0</span></div>
-            <div>🏆 Персонаж добавлен в коллекцию!</div>
+            <div id="newCharacterBadge" class="new-character-badge" style="display: none;">
+                ✨ НОВЫЙ ПЕРСОНАЖ!
+            </div>
+            <div class="spins-counter">
+                🎯 Осталось спинов: <span id="remainingSpins">0</span>
+            </div>
+            <div style="margin-top: 15px; font-size: 16px;">
+                🏆 Персонаж добавлен в коллекцию!
+            </div>
         </div>
-        
-        <div style="margin-top: 20px; font-size: 14px; opacity: 0.7;">
-            💫 Крути рулетку и собирай коллекцию персонажей!
+
+        <div style="margin-top: 20px; font-size: 14px; opacity: 0.8; text-align: center;">
+            💫 Крути рулетку ежедневно и собирай всю коллекцию!<br>
+            📱 Возвращайся за новыми спинами каждый день!
         </div>
     </div>
 
     <script>
-        // Персонажи для рулетки
-        const characters = [
-            "Сакура", "Хината", "Зеро Ту", "Мизоре", "Юри"
-        ];
-        
-        let spinsAvailable = 1;
+        let spinsAvailable = 0;
+        let collectedCharacters = 0;
+        let totalCharacters = 5;
         let isSpinning = false;
-        
+        let tg = null;
+
         // Инициализация Telegram WebApp
         function initTelegram() {
             if (window.Telegram && Telegram.WebApp) {
-                Telegram.WebApp.ready();
-                Telegram.WebApp.expand();
+                tg = Telegram.WebApp;
+                tg.ready();
+                tg.expand();
+                
+                // Пытаемся получить данные из initData
+                try {
+                    const initData = tg.initData;
+                    if (initData) {
+                        // Парсим параметры из initData
+                        const urlParams = new URLSearchParams(initData);
+                        const startParam = urlParams.get('start_param');
+                        
+                        if (startParam) {
+                            // Если есть start_param, можно передать данные о пользователе
+                            console.log("Start param:", startParam);
+                        }
+                    }
+                } catch (e) {
+                    console.log("Ошибка парсинга initData:", e);
+                }
+                
+                // Устанавливаем начальные значения (в реальности должны приходить от бота)
+                initializeUserData();
+                
                 console.log("Telegram WebApp инициализирован");
+                
             } else {
-                console.log("Telegram WebApp не доступен");
+                console.log("Telegram WebApp не доступен - режим демо");
+                // Режим демо без Telegram
+                initializeDemoMode();
             }
         }
-        
-        // Функция крутки рулетки
-        function spinRoulette() {
-            if (isSpinning || spinsAvailable <= 0) return;
+
+        // Инициализация данных пользователя (заглушка - в реальности данные от бота)
+        function initializeUserData() {
+            // В реальном приложении эти данные должны приходить от бота
+            // через initData или отдельный запрос
+            spinsAvailable = 1;
+            collectedCharacters = 0;
+            totalCharacters = 5;
             
+            updateDisplay();
+        }
+
+        // Режим демо для тестирования без Telegram
+        function initializeDemoMode() {
+            spinsAvailable = 3;
+            collectedCharacters = 1;
+            totalCharacters = 5;
+            
+            updateDisplay();
+            
+            // В демо-режиме эмулируем работу с ботом
+            document.getElementById('spinButton').addEventListener('click', function() {
+                if (!isSpinning && spinsAvailable > 0) {
+                    requestSpin();
+                }
+            });
+        }
+
+        // Обновление отображения
+        function updateDisplay() {
+            document.getElementById('spinsCount').textContent = spinsAvailable;
+            document.getElementById('collectedCount').textContent = collectedCharacters;
+            document.getElementById('totalCount').textContent = totalCharacters;
+            
+            const progress = (collectedCharacters / totalCharacters) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            document.getElementById('spinButton').disabled = spinsAvailable <= 0 || isSpinning;
+            
+            if (spinsAvailable <= 0) {
+                document.getElementById('spinButton').textContent = '⏳ Приходи завтра!';
+            } else {
+                document.getElementById('spinButton').textContent = '🎯 Крутить рулетку';
+            }
+        }
+
+        // Запрос крутки рулетки
+        function requestSpin() {
+            if (isSpinning || spinsAvailable <= 0) {
+                return;
+            }
+
             isSpinning = true;
             spinsAvailable--;
-            document.getElementById('spinButton').disabled = true;
+            updateDisplay();
+            
+            // Показываем загрузку
             document.getElementById('loading').classList.add('show');
             document.getElementById('result').classList.remove('show');
+            document.getElementById('errorMessage').classList.remove('show');
             
-            // Обновляем счетчик спинов
-            document.getElementById('spinsCount').textContent = spinsAvailable;
-            
-            // Анимация кручения
+            // Анимация кручения рулетки
             const wheel = document.getElementById('rouletteWheel');
             const spinDegrees = 1800 + Math.random() * 360; // 5-6 полных оборотов
-            
             wheel.style.transform = `rotate(${spinDegrees}deg)`;
             
-            // Ждем окончания анимации
+            console.log("🎡 Начинаем крутку рулетки...");
+
+            // Ждем окончания анимации и отправляем запрос боту
             setTimeout(() => {
-                // Выбираем случайного персонажа
-                const randomCharacter = characters[Math.floor(Math.random() * characters.length)];
-                
-                // Показываем результат
-                document.getElementById('characterName').textContent = randomCharacter;
-                document.getElementById('remainingSpins').textContent = spinsAvailable;
-                document.getElementById('result').classList.add('show');
-                document.getElementById('loading').classList.remove('show');
-                
-                // Отправляем данные в бота
-                sendToBot(randomCharacter);
-                
-                isSpinning = false;
-                document.getElementById('spinButton').disabled = spinsAvailable <= 0;
-                
-            }, 3000); // 3 секунды - время анимации
+                sendSpinRequestToBot();
+            }, 3000);
         }
-        
-        // Функция отправки данных в бота
-        function sendToBot(character) {
-            if (window.Telegram && Telegram.WebApp) {
+
+        // Отправка запроса на крутку боту
+        function sendSpinRequestToBot() {
+            if (tg) {
                 try {
                     const data = {
-                        action: "roulette_win",
-                        character: character,
-                        timestamp: Date.now()
+                        action: "spin_request",
+                        timestamp: Date.now(),
+                        user_id: tg.initDataUnsafe.user?.id || "demo_user"
                     };
+
+                    tg.sendData(JSON.stringify(data));
+                    console.log("✅ Запрос на крутку отправлен боту:", data);
                     
-                    Telegram.WebApp.sendData(JSON.stringify(data));
-                    console.log("✅ Данные отправлены в бота:", data);
+                    // В реальном приложении бот ответит через сообщение в чат
+                    // Здесь эмулируем ответ через 2 секунды
+                    setTimeout(() => {
+                        simulateBotResponse();
+                    }, 2000);
                     
                 } catch (error) {
-                    console.error("❌ Ошибка отправки данных:", error);
+                    console.error("❌ Ошибка отправки запроса крутки:", error);
+                    handleSpinError();
                 }
             } else {
-                console.log("❌ Telegram WebApp не доступен для отправки");
+                // Демо-режим: эмулируем ответ бота
+                setTimeout(() => {
+                    simulateBotResponse();
+                }, 1500);
             }
         }
-        
-        // Тестовая функция (можно удалить)
-        function testSend() {
-            sendToBot("Тестовый_Персонаж");
+
+        // Эмуляция ответа от бота (для демо)
+        function simulateBotResponse() {
+            const characters = ["Сакура", "Хината", "Зеро Ту", "Мизоре", "Юри"];
+            const characterImages = ["🌸", "🎎", "💮", "🏵️", "💐"];
+            const randomIndex = Math.floor(Math.random() * characters.length);
+            const characterName = characters[randomIndex];
+            const isNewCharacter = Math.random() > 0.3; // 70% шанс нового персонажа
+            
+            if (isNewCharacter) {
+                collectedCharacters = Math.min(collectedCharacters + 1, totalCharacters);
+            }
+            
+            showSpinResult(characterName, characterImages[randomIndex], isNewCharacter);
         }
-        
+
+        // Показ результата крутки
+        function showSpinResult(characterName, characterEmoji, isNew) {
+            document.getElementById('loading').classList.remove('show');
+            
+            document.getElementById('characterName').textContent = characterName;
+            document.getElementById('characterImage').textContent = characterEmoji;
+            document.getElementById('remainingSpins').textContent = spinsAvailable;
+            
+            if (isNew) {
+                document.getElementById('newCharacterBadge').style.display = 'block';
+            } else {
+                document.getElementById('newCharacterBadge').style.display = 'none';
+            }
+            
+            document.getElementById('result').classList.add('show');
+            isSpinning = false;
+            updateDisplay();
+            
+            console.log(`🎉 Результат: ${characterName} ${isNew ? '(НОВЫЙ)' : '(дубликат)'}`);
+        }
+
+        // Обработка ошибки
+        function handleSpinError() {
+            document.getElementById('loading').classList.remove('show');
+            document.getElementById('errorMessage').classList.add('show');
+            spinsAvailable++; // Возвращаем спин при ошибке
+            isSpinning = false;
+            updateDisplay();
+        }
+
+        // Обработка сообщений от бота (если бот будет отправлять данные обратно)
+        function setupMessageHandler() {
+            window.addEventListener('message', (event) => {
+                try {
+                    const data = JSON.parse(event.data);
+                    if (data.type === 'spin_result') {
+                        showSpinResult(data.character, data.emoji, data.isNew);
+                    } else if (data.type === 'update_stats') {
+                        spinsAvailable = data.available_spins;
+                        collectedCharacters = data.collected_count;
+                        updateDisplay();
+                    }
+                } catch (e) {
+                    console.log("Ошибка обработки сообщения:", e);
+                }
+            });
+        }
+
         // Инициализация при загрузке
         document.addEventListener('DOMContentLoaded', function() {
             initTelegram();
-            console.log("Mini App загружен и готов к работе!");
+            setupMessageHandler();
+            console.log("🎮 Mini App загружен и готов к работе!");
         });
+
+        // Дополнительные функции для бота (если нужно обновлять данные извне)
+        window.updateUserStats = function(availableSpins, collectedCount) {
+            spinsAvailable = availableSpins;
+            collectedCharacters = collectedCount;
+            updateDisplay();
+        };
+
+        window.getCurrentStats = function() {
+            return {
+                available_spins: spinsAvailable,
+                collected_count: collectedCharacters
+            };
+        };
     </script>
 </body>
 </html>

@@ -11,7 +11,7 @@
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
             font-family: Arial, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -22,19 +22,19 @@
             padding: 20px;
             color: white;
         }
-        
+
         .container {
             max-width: 400px;
             width: 100%;
             text-align: center;
         }
-        
+
         h1 {
             font-size: 24px;
             margin-bottom: 20px;
             text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
         }
-        
+
         .roulette-container {
             background: rgba(255,255,255,0.1);
             border-radius: 20px;
@@ -43,7 +43,7 @@
             backdrop-filter: blur(10px);
             border: 2px solid rgba(255,255,255,0.2);
         }
-        
+
         .roulette-wheel {
             width: 300px;
             height: 300px;
@@ -53,12 +53,12 @@
             position: relative;
             overflow: hidden;
             background: conic-gradient(
-                #ff6b6b, #ffa726, #ffee58, #66bb6a, 
+                #ff6b6b, #ffa726, #ffee58, #66bb6a,
                 #42a5f5, #5c6bc0, #ab47bc, #ff6b6b
             );
             transition: transform 3s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
-        
+
         .roulette-pointer {
             position: absolute;
             top: -15px;
@@ -72,7 +72,7 @@
             z-index: 10;
             filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
         }
-        
+
         .spin-button {
             background: linear-gradient(45deg, #ff6b6b, #ffa726);
             border: none;
@@ -86,19 +86,19 @@
             transition: all 0.3s ease;
             box-shadow: 0 4px 15px rgba(255,107,107,0.4);
         }
-        
-        .spin-button:hover {
+
+        .spin-button:hover:not(:disabled) {
             transform: translateY(-2px);
             box-shadow: 0 6px 20px rgba(255,107,107,0.6);
         }
-        
+
         .spin-button:disabled {
             background: #666;
             cursor: not-allowed;
             transform: none;
             box-shadow: none;
         }
-        
+
         .result {
             background: rgba(255,255,255,0.2);
             border-radius: 15px;
@@ -106,41 +106,41 @@
             margin: 15px 0;
             display: none;
         }
-        
+
         .result.show {
             display: block;
             animation: fadeIn 0.5s ease;
         }
-        
+
         .character-name {
             font-size: 20px;
             font-weight: bold;
             margin-bottom: 10px;
             color: #ffeb3b;
         }
-        
+
         .spins-counter {
             font-size: 16px;
             margin: 10px 0;
             opacity: 0.8;
         }
-        
+
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        
+
         @keyframes spin {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
         }
-        
+
         .loading {
             display: none;
             font-size: 18px;
             margin: 10px 0;
         }
-        
+
         .loading.show {
             display: block;
         }
@@ -149,121 +149,129 @@
 <body>
     <div class="container">
         <h1>🎡 Хентай Рулетка</h1>
-        
+
         <div class="roulette-container">
             <div class="roulette-wheel" id="rouletteWheel">
                 <div class="roulette-pointer"></div>
             </div>
-            
+
             <div class="spins-counter" id="spinsCounter">
                 Спинов доступно: <span id="spinsCount">1</span>
             </div>
-            
-            <button class="spin-button" id="spinButton" onclick="spinRoulette()">
+
+            <button class="spin-button" id="spinButton" onclick="requestSpin()">
                 🎯 Крутить рулетку
             </button>
-            
+
             <div class="loading" id="loading">
-                ⏳ Отправка результата...
+                ⏳ Крутим... Проверяем результат...
             </div>
         </div>
-        
+
         <div class="result" id="result">
             <div class="character-name" id="characterName"></div>
             <div>🎯 Осталось спинов: <span id="remainingSpins">0</span></div>
             <div>🏆 Персонаж добавлен в коллекцию!</div>
         </div>
-        
+
         <div style="margin-top: 20px; font-size: 14px; opacity: 0.7;">
             💫 Крути рулетку и собирай коллекцию персонажей!
         </div>
     </div>
 
     <script>
-        // Персонажи для рулетки
+        // Персонажи для отображения (не используются для генерации результата)
         const characters = [
             "Сакура", "Хината", "Зеро Ту", "Мизоре", "Юри"
         ];
-        
-        let spinsAvailable = 1;
+
+        let spinsAvailable = 1; // Инициализация
         let isSpinning = false;
-        
+
         // Инициализация Telegram WebApp
         function initTelegram() {
             if (window.Telegram && Telegram.WebApp) {
                 Telegram.WebApp.ready();
                 Telegram.WebApp.expand();
+                // Попробуем получить количество спинов от бота (если бот передал)
+                // Это сложнее, требует инициализации с параметрами из бота.
+                // Пока устанавливаем 1 как пример. Реализация получения от бота требует доработки.
+                // Telegram.WebApp.DataReceiver.on('data', (data) => {
+                //     if (data.spins) spinsAvailable = data.spins;
+                //     updateSpinsDisplay();
+                // });
                 console.log("Telegram WebApp инициализирован");
+                updateSpinsDisplay(); // Обновляем отображение спинов
             } else {
                 console.log("Telegram WebApp не доступен");
+                document.getElementById('spinButton').disabled = true; // Отключаем кнопку, если WebApp недоступен
             }
         }
-        
-        // Функция крутки рулетки
-        function spinRoulette() {
-            if (isSpinning || spinsAvailable <= 0) return;
-            
+
+        // Обновляем отображение счетчика спинов
+        function updateSpinsDisplay() {
+            document.getElementById('spinsCount').textContent = spinsAvailable;
+            document.getElementById('spinButton').disabled = spinsAvailable <= 0 || isSpinning;
+        }
+
+        // Функция запроса крутки рулетки боту
+        function requestSpin() {
+            if (isSpinning || spinsAvailable <= 0) {
+                console.log("Невозможно крутить: спины закончились или идет крутка.");
+                return;
+            }
+
             isSpinning = true;
-            spinsAvailable--;
-            document.getElementById('spinButton').disabled = true;
+            spinsAvailable--; // Уменьшаем на клиенте как индикатор
+            updateSpinsDisplay();
             document.getElementById('loading').classList.add('show');
             document.getElementById('result').classList.remove('show');
-            
-            // Обновляем счетчик спинов
-            document.getElementById('spinsCount').textContent = spinsAvailable;
-            
+
             // Анимация кручения
             const wheel = document.getElementById('rouletteWheel');
             const spinDegrees = 1800 + Math.random() * 360; // 5-6 полных оборотов
-            
             wheel.style.transform = `rotate(${spinDegrees}deg)`;
-            
-            // Ждем окончания анимации
+
+            // Ждем окончания анимации и отправляем запрос боту
             setTimeout(() => {
-                // Выбираем случайного персонажа
-                const randomCharacter = characters[Math.floor(Math.random() * characters.length)];
-                
-                // Показываем результат
-                document.getElementById('characterName').textContent = randomCharacter;
-                document.getElementById('remainingSpins').textContent = spinsAvailable;
-                document.getElementById('result').classList.add('show');
-                document.getElementById('loading').classList.remove('show');
-                
-                // Отправляем данные в бота
-                sendToBot(randomCharacter);
-                
-                isSpinning = false;
-                document.getElementById('spinButton').disabled = spinsAvailable <= 0;
-                
+                // Отправляем сигнал боту, что пользователь запросил крутку
+                sendSpinRequestToBot();
             }, 3000); // 3 секунды - время анимации
         }
-        
-        // Функция отправки данных в бота
-        function sendToBot(character) {
+
+        // Функция отправки запроса крутки в бота
+        function sendSpinRequestToBot() {
             if (window.Telegram && Telegram.WebApp) {
                 try {
                     const data = {
-                        action: "roulette_win",
-                        character: character,
+                        action: "spin_request",
                         timestamp: Date.now()
                     };
-                    
+
                     Telegram.WebApp.sendData(JSON.stringify(data));
-                    console.log("✅ Данные отправлены в бота:", data);
-                    
+                    console.log("✅ Запрос на крутку отправлен боту:", data);
+
+                    // После отправки данных, ожидаем, что бот пришлет результат в чат
+                    // Это обрабатывается в Python-боте
+                    // Здесь мы можем показать сообщение ожидания или скрыть интерфейс
+                    document.getElementById('loading').textContent = "Ожидание результата от бота...";
+                    // Кнопка остается отключенной до следующего визита в рулетку, когда бот обновит спин
+
                 } catch (error) {
-                    console.error("❌ Ошибка отправки данных:", error);
+                    console.error("❌ Ошибка отправки запроса крутки:", error);
+                    document.getElementById('loading').classList.remove('show');
+                    isSpinning = false;
+                    spinsAvailable++; // Возврат спина при ошибке (опционально)
+                    updateSpinsDisplay();
                 }
             } else {
-                console.log("❌ Telegram WebApp не доступен для отправки");
+                console.log("❌ Telegram WebApp не доступен для отправки запроса.");
+                document.getElementById('loading').classList.remove('show');
+                isSpinning = false;
+                updateSpinsDisplay();
             }
         }
-        
-        // Тестовая функция (можно удалить)
-        function testSend() {
-            sendToBot("Тестовый_Персонаж");
-        }
-        
+
         // Инициализация при загрузке
         document.addEventListener('DOMContentLoaded', function() {
             initTelegram();
